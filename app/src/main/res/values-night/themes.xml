@@ -1,0 +1,6 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.RSOSUpdater" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#EF5350</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+</resources>

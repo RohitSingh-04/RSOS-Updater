@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">RSOS Updater</string>
+    <string name="nav_directory">Directory</string>
+    <string name="nav_updates">Updates</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="check_for_updates">Check for Updates</string>
+    <string name="update_all">Update All</string>
+    <string name="retry">Retry</string>
+    <string name="search_apps_hint">Search apps by name or package…</string>
+    <string name="all_apps_up_to_date">All applications are up to date</string>
+    <string name="auto_check_title">Automatically Check for Updates</string>
+    <string name="auto_check_summary">Checks the remote RSOS directory in the background every 20 days without automatically downloading or installing updates.</string>
+</resources>

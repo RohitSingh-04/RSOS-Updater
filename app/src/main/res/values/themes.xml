@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.RSOSUpdater" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/rsos_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/rsos_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/rsos_on_primary_container</item>
+        <item name="android:windowBackground">@color/rsos_surface</item>
+    </style>
+
+    <style name="Theme.RSOSUpdater" parent="Base.Theme.RSOSUpdater" />
+</resources>

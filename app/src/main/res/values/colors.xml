@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="rsos_primary">#C62828</color>
+    <color name="rsos_primary_dark">#8E0000</color>
+    <color name="rsos_primary_container">#FFEBEE</color>
+    <color name="rsos_on_primary_container">#5F1010</color>
+
+    <color name="rsos_surface">#F8F9FA</color>
+    <color name="rsos_card_bg">#FFFFFF</color>
+    <color name="rsos_card_stroke">#E0E3E7</color>
+    <color name="rsos_text_primary">#1A1C1E</color>
+    <color name="rsos_text_secondary">#5E6368</color>
+
+    <color name="rsos_badge_system_bg">#E8EAF6</color>
+    <color name="rsos_badge_system_fg">#283593</color>
+    <color name="rsos_badge_user_bg">#E0F2F1</color>
+    <color name="rsos_badge_user_fg">#00695C</color>
+    <color name="rsos_badge_update_bg">#FFF3E0</color>
+    <color name="rsos_badge_update_fg">#E65100</color>
+    <color name="rsos_badge_ok_bg">#E8F5E9</color>
+    <color name="rsos_badge_ok_fg">#2E7D32</color>
+    <color name="rsos_error_bg">#FDECEA</color>
+    <color name="rsos_error_fg">#B71C1C</color>
+</resources>
