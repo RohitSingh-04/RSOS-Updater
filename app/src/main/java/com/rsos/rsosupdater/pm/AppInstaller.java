@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.rsos.rsosupdater.data.AppIconCache;
 import com.rsos.rsosupdater.data.DirectoryRepository;
 import com.rsos.rsosupdater.data.DownloadDatabase;
 import com.rsos.rsosupdater.download.BulkUpdateCoordinator;
@@ -65,7 +64,6 @@ public class AppInstaller {
     private final PackageStateHelper packageHelper;
     private final ApkVerifier apkVerifier;
     private final NotificationHelper notificationHelper;
-    private final AppIconCache iconCache;
 
     @Nullable
     private BulkUpdateCoordinator bulkCoordinator;
@@ -91,8 +89,7 @@ public class AppInstaller {
             @NonNull DirectoryRepository repository,
             @NonNull PackageStateHelper packageHelper,
             @NonNull ApkVerifier apkVerifier,
-            @NonNull NotificationHelper notificationHelper,
-            @NonNull AppIconCache iconCache
+            @NonNull NotificationHelper notificationHelper
     ) {
         this.context = context.getApplicationContext();
         this.downloadDb = downloadDb;
@@ -100,7 +97,6 @@ public class AppInstaller {
         this.packageHelper = packageHelper;
         this.apkVerifier = apkVerifier;
         this.notificationHelper = notificationHelper;
-        this.iconCache = iconCache;
 
         registerSessionCallback();
     }
@@ -178,8 +174,6 @@ public class AppInstaller {
                 return;
             }
 
-            // Persist discovered package name & refresh PackageManager state before install
-            downloadDb.saveDiscoveredPackage(entryKey, vr.packageName);
             record.packageName = vr.packageName;
 
             boolean privileged = packageHelper.hasSilentInstallPrivilege();
@@ -200,7 +194,7 @@ public class AppInstaller {
                 return;
             }
 
-            boolean isUpdate = packageHelper.queryInstalledInfo(vr.packageName, record.appName).isInstalled;
+            boolean isUpdate = packageHelper.queryInstalledInfo(vr.packageName).isInstalled;
             record.state = DownloadState.INSTALLING;
             record.installProgress = 0;
             record.errorMessage = null;
@@ -334,9 +328,6 @@ public class AppInstaller {
             DownloadRecord record = downloadDb.getDownload(entryKey);
 
             if (status == PackageInstaller.STATUS_SUCCESS) {
-                if (packageName != null && !packageName.isEmpty()) {
-                    downloadDb.saveDiscoveredPackage(entryKey, packageName);
-                }
                 if (record != null) {
                     File apkFile = new File(record.filePath);
                     if (apkFile.exists()) {
@@ -349,7 +340,6 @@ public class AppInstaller {
                     record.updatedAt = System.currentTimeMillis();
                     downloadDb.upsertDownload(record);
                 }
-                iconCache.invalidate(entryKey);
                 repository.refreshStates();
                 notificationHelper.notifyInstallSuccess(entryKey, appName, isUpdate);
                 String successMsg = isUpdate ? "Updated successfully" : "Installed successfully";

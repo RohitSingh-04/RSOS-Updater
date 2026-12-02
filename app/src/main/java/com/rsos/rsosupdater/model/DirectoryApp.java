@@ -10,7 +10,7 @@ public class DirectoryApp {
     public final String entryKey;
     @NonNull
     public final String appName;
-    @Nullable
+    @NonNull
     public final String packageName;
     @NonNull
     public final String latestVersionName;
@@ -32,9 +32,8 @@ public class DirectoryApp {
     public final String sha256;
 
     public DirectoryApp(
-            @NonNull String entryKey,
+            @NonNull String packageName,
             @NonNull String appName,
-            @Nullable String packageName,
             @NonNull String latestVersionName,
             long latestVersionCode,
             @NonNull String releaseDate,
@@ -46,9 +45,9 @@ public class DirectoryApp {
             long declaredSizeBytes,
             @Nullable String sha256
     ) {
-        this.entryKey = entryKey;
-        this.appName = appName;
+        this.entryKey = packageName;
         this.packageName = packageName;
+        this.appName = appName;
         this.latestVersionName = latestVersionName;
         this.latestVersionCode = latestVersionCode;
         this.releaseDate = releaseDate;
@@ -70,7 +69,7 @@ public class DirectoryApp {
                 && declaredSizeBytes == that.declaredSizeBytes
                 && entryKey.equals(that.entryKey)
                 && appName.equals(that.appName)
-                && Objects.equals(packageName, that.packageName)
+                && packageName.equals(that.packageName)
                 && latestVersionName.equals(that.latestVersionName)
                 && releaseDate.equals(that.releaseDate)
                 && downloadUrl.equals(that.downloadUrl)

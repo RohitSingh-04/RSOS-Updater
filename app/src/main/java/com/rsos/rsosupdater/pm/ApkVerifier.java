@@ -95,14 +95,12 @@ public class ApkVerifier {
         long apkVersionCode = apkInfo.getLongVersionCode();
         String apkVersionName = apkInfo.versionName;
 
-        // Verify package name against directory metadata when present
-        if (directoryApp.packageName != null && !directoryApp.packageName.trim().isEmpty()) {
-            String expectedPkg = directoryApp.packageName.trim();
-            if (!expectedPkg.equals(apkPkg)) {
-                return VerificationResult.fail(
-                        "Package name mismatch: expected " + expectedPkg + ", got " + apkPkg
-                );
-            }
+        // Verify package name against mandatory directory package_name
+        String expectedPkg = directoryApp.packageName.trim();
+        if (!expectedPkg.equals(apkPkg)) {
+            return VerificationResult.fail(
+                    "Package name mismatch: expected " + expectedPkg + ", got " + apkPkg
+            );
         }
 
         // Verify version code against directory metadata when present

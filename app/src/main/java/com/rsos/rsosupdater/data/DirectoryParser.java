@@ -9,9 +9,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -47,12 +44,12 @@ public final class DirectoryParser {
             if (obj == null) continue;
 
             String appName = optNonEmpty(obj, "app_name", "name", "appName", "title");
+            String packageName = optNonEmpty(obj, "package_name", "packageName", "package", "pkg", "application_id");
             String url = optNonEmpty(obj, "url", "apk_url", "apkUrl", "download_url", "downloadUrl");
-            if (appName == null || url == null) {
+            if (appName == null || packageName == null || url == null) {
                 continue;
             }
 
-            String packageName = optNonEmpty(obj, "package_name", "packageName", "package", "pkg", "application_id");
             String latestVersion = optNonEmpty(obj, "latest_version", "version_name", "versionName", "version");
             if (latestVersion == null) {
                 latestVersion = "0.0.0";
@@ -81,12 +78,9 @@ public final class DirectoryParser {
             long sizeBytes = optLong(obj, -1L, "size", "file_size", "fileSize", "size_bytes");
             String sha256 = optNonEmpty(obj, "sha256", "checksum", "hash");
 
-            String entryKey = buildEntryKey(packageName, appName, url);
-
             result.add(new DirectoryApp(
-                    entryKey,
-                    appName,
                     packageName,
+                    appName,
                     latestVersion,
                     versionCode,
                     releaseDate,
@@ -101,34 +95,6 @@ public final class DirectoryParser {
         }
 
         return result;
-    }
-
-    @NonNull
-    private static String buildEntryKey(
-            @Nullable String packageName,
-            @NonNull String appName,
-            @NonNull String url
-    ) {
-        if (packageName != null && !packageName.isEmpty()) {
-            return packageName;
-        }
-        String normName = appName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
-        return "app_" + normName + "_" + shortHash(url);
-    }
-
-    @NonNull
-    private static String shortHash(@NonNull String input) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(input.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < 6 && i < hash.length; i++) {
-                sb.append(String.format(Locale.ROOT, "%02x", hash[i] & 0xff));
-            }
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            return Integer.toHexString(input.hashCode());
-        }
     }
 
     @Nullable

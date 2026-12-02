@@ -246,20 +246,14 @@ public class DirectoryRepository {
         List<AppStateItem> result = new ArrayList<>(remoteApps.size());
 
         for (DirectoryApp app : remoteApps) {
-            String candidatePkg = app.packageName;
-            if (candidatePkg == null || candidatePkg.isEmpty()) {
-                candidatePkg = downloadDb.getDiscoveredPackage(app.entryKey);
-            }
-
-            InstalledAppInfo installed = packageHelper.queryInstalledInfo(candidatePkg, app.appName);
-            String effectivePkg = installed.packageName != null ? installed.packageName : candidatePkg;
+            InstalledAppInfo installed = packageHelper.queryInstalledInfo(app.packageName);
             AppInstallStatus installStatus = packageHelper.resolveInstallStatus(app, installed);
-            boolean launchable = effectivePkg != null && installed.isInstalled && packageHelper.isLaunchable(effectivePkg);
+            boolean launchable = installed.isInstalled && packageHelper.isLaunchable(app.packageName);
 
             DownloadRecord record = downloads.get(app.entryKey);
             result.add(new AppStateItem(
                     app,
-                    effectivePkg,
+                    app.packageName,
                     installed,
                     installStatus,
                     record != null ? record.copy() : null,

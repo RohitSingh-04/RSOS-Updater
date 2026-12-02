@@ -16,7 +16,6 @@ import com.rsos.rsosupdater.model.DirectoryApp;
 import com.rsos.rsosupdater.model.InstalledAppInfo;
 
 import java.util.List;
-import java.util.Locale;
 
 public class PackageStateHelper {
     private final Context context;
@@ -37,7 +36,6 @@ public class PackageStateHelper {
         }
         try {
             List<ApplicationInfo> apps = getInstalledApplicationsCompat();
-            // On any Android device, QUERY_ALL_PACKAGES allows seeing system packages (> 2).
             return apps.size() <= 1;
         } catch (SecurityException e) {
             return true;
@@ -45,50 +43,22 @@ public class PackageStateHelper {
     }
 
     @NonNull
-    public InstalledAppInfo queryInstalledInfo(
-            @Nullable String packageName,
-            @NonNull String fallbackAppName
-    ) {
-        if (packageName != null && !packageName.trim().isEmpty()) {
-            String trimmedPkg = packageName.trim();
-            try {
-                PackageInfo info = getPackageInfoCompat(trimmedPkg, 0);
-                return toInstalledAppInfo(info);
-            } catch (PackageManager.NameNotFoundException e) {
-                if (isPackageVisibilityRestricted()) {
-                    return InstalledAppInfo.restricted(trimmedPkg);
-                }
-                return InstalledAppInfo.notInstalled(trimmedPkg);
-            } catch (SecurityException e) {
+    public InstalledAppInfo queryInstalledInfo(@NonNull String packageName) {
+        String trimmedPkg = packageName.trim();
+        if (trimmedPkg.isEmpty()) {
+            return InstalledAppInfo.notInstalled("");
+        }
+        try {
+            PackageInfo info = getPackageInfoCompat(trimmedPkg);
+            return toInstalledAppInfo(info);
+        } catch (PackageManager.NameNotFoundException e) {
+            if (!trimmedPkg.equals(context.getPackageName()) && isPackageVisibilityRestricted()) {
                 return InstalledAppInfo.restricted(trimmedPkg);
             }
+            return InstalledAppInfo.notInstalled(trimmedPkg);
+        } catch (SecurityException e) {
+            return InstalledAppInfo.restricted(trimmedPkg);
         }
-
-        // If directory omitted package_name, attempt best-effort match by installed app label.
-        if (isPackageVisibilityRestricted()) {
-            return InstalledAppInfo.restricted(null);
-        }
-        String targetNorm = normalizeName(fallbackAppName);
-        if (!targetNorm.isEmpty()) {
-            try {
-                List<PackageInfo> packages = getInstalledPackagesCompat();
-                for (PackageInfo pkgInfo : packages) {
-                    if (pkgInfo.packageName.equals(context.getPackageName())) {
-                        continue;
-                    }
-                    ApplicationInfo ai = pkgInfo.applicationInfo;
-                    if (ai == null) continue;
-                    CharSequence labelCs = pm.getApplicationLabel(ai);
-                    String label = labelCs != null ? labelCs.toString() : "";
-                    if (normalizeName(label).equals(targetNorm)) {
-                        return toInstalledAppInfo(pkgInfo);
-                    }
-                }
-            } catch (SecurityException e) {
-                return InstalledAppInfo.restricted(null);
-            }
-        }
-        return InstalledAppInfo.notInstalled(null);
     }
 
     @NonNull
@@ -157,12 +127,12 @@ public class PackageStateHelper {
 
     @SuppressWarnings("deprecation")
     @NonNull
-    private PackageInfo getPackageInfoCompat(@NonNull String packageName, int flags)
+    private PackageInfo getPackageInfoCompat(@NonNull String packageName)
             throws PackageManager.NameNotFoundException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags));
+            return pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0));
         }
-        return pm.getPackageInfo(packageName, flags);
+        return pm.getPackageInfo(packageName, 0);
     }
 
     @SuppressWarnings("deprecation")
@@ -172,21 +142,6 @@ public class PackageStateHelper {
             return pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0));
         }
         return pm.getInstalledApplications(0);
-    }
-
-    @SuppressWarnings("deprecation")
-    @NonNull
-    private List<PackageInfo> getInstalledPackagesCompat() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(0));
-        }
-        return pm.getInstalledPackages(0);
-    }
-
-    @NonNull
-    private static String normalizeName(@Nullable String name) {
-        if (name == null) return "";
-        return name.toLowerCase(Locale.ROOT).replaceAll("[_\\-\\s]+", "");
     }
 
     public static int compareVersionStrings(@Nullable String installedVer, @Nullable String remoteVer) {

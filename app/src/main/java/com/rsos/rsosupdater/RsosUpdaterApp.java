@@ -45,7 +45,7 @@ public class RsosUpdaterApp extends Application {
         downloadDatabase = new DownloadDatabase(this);
         packageStateHelper = new PackageStateHelper(this);
         apkVerifier = new ApkVerifier(this);
-        iconCache = new AppIconCache(this);
+        iconCache = new AppIconCache();
         notificationHelper = new NotificationHelper(this);
         notificationHelper.createNotificationChannels();
 
@@ -57,8 +57,7 @@ public class RsosUpdaterApp extends Application {
                 repository,
                 packageStateHelper,
                 apkVerifier,
-                notificationHelper,
-                iconCache
+                notificationHelper
         );
         downloadManager = new DownloadManager(
                 this,

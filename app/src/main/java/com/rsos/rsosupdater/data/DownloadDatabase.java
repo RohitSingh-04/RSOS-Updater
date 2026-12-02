@@ -21,10 +21,9 @@ import java.util.Map;
 public class DownloadDatabase extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "rsos_updater.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     private static final String TABLE_DOWNLOADS = "downloads";
-    private static final String TABLE_DISCOVERED = "discovered_packages";
 
     private static final String COL_ENTRY_KEY = "entry_key";
     private static final String COL_PACKAGE_NAME = "package_name";
@@ -76,18 +75,15 @@ public class DownloadDatabase extends SQLiteOpenHelper {
                 + COL_INSTALL_PROGRESS + " INTEGER NOT NULL DEFAULT 0,"
                 + COL_UPDATED_AT + " INTEGER NOT NULL DEFAULT 0"
                 + ")");
-
-        db.execSQL("CREATE TABLE " + TABLE_DISCOVERED + " ("
-                + COL_ENTRY_KEY + " TEXT PRIMARY KEY,"
-                + COL_PACKAGE_NAME + " TEXT NOT NULL"
-                + ")");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DOWNLOADS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DISCOVERED);
-        onCreate(db);
+        db.execSQL("DROP TABLE IF EXISTS discovered_packages");
+        if (oldVersion < 1) {
+            db.execSQL("DROP TABLE IF EXISTS " + TABLE_DOWNLOADS);
+            onCreate(db);
+        }
     }
 
     @NonNull
@@ -172,29 +168,6 @@ public class DownloadDatabase extends SQLiteOpenHelper {
     public synchronized void deleteDownload(@NonNull String entryKey) {
         SQLiteDatabase db = getWritableDatabase();
         db.delete(TABLE_DOWNLOADS, COL_ENTRY_KEY + " = ?", new String[]{entryKey});
-    }
-
-    public synchronized void saveDiscoveredPackage(@NonNull String entryKey, @NonNull String packageName) {
-        SQLiteDatabase db = getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put(COL_ENTRY_KEY, entryKey);
-        cv.put(COL_PACKAGE_NAME, packageName);
-        db.insertWithOnConflict(TABLE_DISCOVERED, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
-    }
-
-    @Nullable
-    public synchronized String getDiscoveredPackage(@NonNull String entryKey) {
-        SQLiteDatabase db = getReadableDatabase();
-        try (Cursor c = db.query(
-                TABLE_DISCOVERED, new String[]{COL_PACKAGE_NAME},
-                COL_ENTRY_KEY + " = ?", new String[]{entryKey},
-                null, null, null
-        )) {
-            if (c.moveToFirst()) {
-                return c.getString(0);
-            }
-        }
-        return null;
     }
 
     /**

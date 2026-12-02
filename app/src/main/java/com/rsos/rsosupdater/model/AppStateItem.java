@@ -8,7 +8,7 @@ import java.util.Objects;
 public class AppStateItem {
     @NonNull
     public final DirectoryApp directoryApp;
-    @Nullable
+    @NonNull
     public final String effectivePackageName;
     @NonNull
     public final InstalledAppInfo installedInfo;
@@ -20,7 +20,7 @@ public class AppStateItem {
 
     public AppStateItem(
             @NonNull DirectoryApp directoryApp,
-            @Nullable String effectivePackageName,
+            @NonNull String effectivePackageName,
             @NonNull InstalledAppInfo installedInfo,
             @NonNull AppInstallStatus installStatus,
             @Nullable DownloadRecord downloadRecord,
@@ -38,11 +38,10 @@ public class AppStateItem {
         if (installedInfo.isInstalled) {
             return installedInfo.isSystemApp || installedInfo.isUpdatedSystemApp;
         }
+        if (installedInfo.visibilityRestricted) {
+            return false;
+        }
         return Boolean.TRUE.equals(directoryApp.declaredSystemApp);
-    }
-
-    public boolean isUpdatedSystemApp() {
-        return installedInfo.isInstalled && installedInfo.isUpdatedSystemApp;
     }
 
     @NonNull
@@ -55,6 +54,9 @@ public class AppStateItem {
                 return "System App";
             }
             return "User App";
+        }
+        if (installedInfo.visibilityRestricted) {
+            return "Unknown (Restricted)";
         }
         if (directoryApp.declaredSystemApp != null) {
             return directoryApp.declaredSystemApp ? "System App" : "User App";
@@ -74,7 +76,7 @@ public class AppStateItem {
         AppStateItem that = (AppStateItem) o;
         return launchable == that.launchable
                 && directoryApp.equals(that.directoryApp)
-                && Objects.equals(effectivePackageName, that.effectivePackageName)
+                && effectivePackageName.equals(that.effectivePackageName)
                 && installedInfo.equals(that.installedInfo)
                 && installStatus == that.installStatus
                 && Objects.equals(downloadRecord, that.downloadRecord);

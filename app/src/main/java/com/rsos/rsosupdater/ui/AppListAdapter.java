@@ -150,13 +150,13 @@ public class AppListAdapter extends ListAdapter<AppStateItem, AppListAdapter.App
             iconCache.loadIcon(item, ivAppIcon);
 
             tvAppName.setText(item.directoryApp.appName);
-            String pkgDisplay = item.effectivePackageName != null && !item.effectivePackageName.isEmpty()
-                    ? item.effectivePackageName
-                    : "Package resolved from APK";
-            tvPackageName.setText(pkgDisplay);
+            tvPackageName.setText(item.directoryApp.packageName);
 
             tvAppTypeBadge.setText(item.getAppTypeLabel());
-            if (item.isSystemApp()) {
+            if (item.installedInfo.visibilityRestricted) {
+                tvAppTypeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.rsos_surface));
+                tvAppTypeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.rsos_text_secondary));
+            } else if (item.isSystemApp()) {
                 tvAppTypeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.rsos_badge_system_bg));
                 tvAppTypeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.rsos_badge_system_fg));
             } else {

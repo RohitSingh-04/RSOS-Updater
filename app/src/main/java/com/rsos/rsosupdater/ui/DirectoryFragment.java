@@ -259,10 +259,7 @@ public class DirectoryFragment extends Fragment implements AppListAdapter.AppAct
     private boolean matchesSearch(@NonNull AppStateItem item) {
         if (searchQuery.isEmpty()) return true;
         if (item.directoryApp.appName.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
-        if (item.effectivePackageName != null
-                && item.effectivePackageName.toLowerCase(Locale.ROOT).contains(searchQuery)) {
-            return true;
-        }
+        if (item.directoryApp.packageName.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
         if (item.directoryApp.description.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
         return item.directoryApp.category.toLowerCase(Locale.ROOT).contains(searchQuery);
     }

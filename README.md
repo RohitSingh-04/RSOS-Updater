@@ -35,27 +35,27 @@
 
 ## Remote `app.json` Schema
 
-The directory parser (`DirectoryParser`) supports a JSON array (or object wrapper) with flexible keys:
+The directory parser (`DirectoryParser`) requires `app_name`, `package_name`, and `url` for each entry, and reads optional metadata such as `latest_version`, `latest_version_code`, `category`, `is_system`, `icon_url`, `release_date`, and `sha256`:
 
 ```json
 [
   {
-    "app_name": "Browser",
-    "package_name": "com.rsos.browser",
-    "latest_version": "1.0.0",
-    "version_code": 1,
-    "release_date": "01/12/2026",
-    "description": "RSOS Web Browser",
-    "category": "System",
-    "is_system": true,
-    "icon_url": "https://example.com/icon.png",
-    "sha256": "...",
-    "url": "https://github.com/RohitSingh-04/Browser/releases/download/v1.0.0%2B1/Browser.apk"
+    "app_name": "RSOS Updater",
+    "package_name": "com.rsos.rsosupdater",
+    "latest_version": "1.0.1",
+    "latest_version_code": 2,
+    "category": "General",
+    "is_system": false,
+    "release_date": "02/12/2026",
+    "icon_url": "https://raw.githubusercontent.com/RohitSingh-04/RSOS-Updater/main/app/src/main/ic_launcher-playstore.png",
+    "url": "https://github.com/RohitSingh-04/RSOS-Updater/releases/download/v1.0.1/RSOS-Updater.apk"
   }
 ]
 ```
 
-Minimal entries containing only `app_name`, `latest_version`, `release_date`, and `url` are also supported; package names and icons are resolved dynamically from installed packages or downloaded APKs.
+- `package_name` is the canonical entry key and is queried directly via `PackageManager`.
+- `icon_url` is the sole icon source (with automatic placeholder fallback when unavailable).
+- `is_system` supplies the expected app type for uninstalled apps, while Android `PackageManager` flags (`FLAG_SYSTEM`, `FLAG_UPDATED_SYSTEM_APP`) are authoritative for installed apps.
 
 ---
 
@@ -66,11 +66,11 @@ app/src/main/java/com/rsos/rsosupdater/
 ├── MainActivity.java                 # Top bar, BottomNavigationView, global install/permission prompts
 ├── RsosUpdaterApp.java               # App initialization, notification channels, startup reconciliation
 ├── data/
-│   ├── AppIconCache.java             # Installed/APK/remote icon loader & LRU cache
+│   ├── AppIconCache.java             # Async icon_url loader & LRU cache
 │   ├── AppPreferences.java           # Settings, timestamps, update signature & directory JSON cache
-│   ├── DirectoryParser.java          # Flexible remote app.json parser
+│   ├── DirectoryParser.java          # Remote app.json parser (mandatory package_name)
 │   ├── DirectoryRepository.java      # Network fetch, caching, PackageManager + download state merge
-│   └── DownloadDatabase.java         # SQLite persistence for downloads & discovered packages
+│   └── DownloadDatabase.java         # SQLite persistence for downloads
 ├── download/
 │   ├── ApkDownloader.java            # HTTP Range downloader with redirect & storage checks
 │   ├── BulkUpdateCoordinator.java    # "Update All" orchestration and final summary

@@ -45,13 +45,14 @@ The **Settings** tab manages background scheduling, permissions, and storage:
 ## Part 2: Internal Architecture & Working Guide
 
 ### 1. Directory Sync & Caching Flow
-1. [`DirectoryRepository`](../app/src/main/java/com/rsos/rsosupdater/data/DirectoryRepository.java) downloads `app.json` over HTTPS (following redirects up to 10 hops) and parses it via [`DirectoryParser`](../app/src/main/java/com/rsos/rsosupdater/data/DirectoryParser.java).
-2. On success, the raw JSON is atomically written to `filesDir/directory_cache.json` and `last_check_timestamp` is persisted in [`AppPreferences`](../app/src/main/java/com/rsos/rsosupdater/data/AppPreferences.java).
-3. On network or JSON parse errors, the previous cached directory remains intact and an explicit error banner with **Retry** is surfaced—never falsely reporting `"All applications are up to date"`.
+1. [`DirectoryRepository`](../app/src/main/java/com/rsos/rsosupdater/data/DirectoryRepository.java) downloads `app.json` over HTTPS (following redirects up to 10 hops) and parses it via [`DirectoryParser`](../app/src/main/java/com/rsos/rsosupdater/data/DirectoryParser.java). Every entry must declare a non-empty `package_name`, which serves as its stable `entryKey`.
+2. [`AppIconCache`](../app/src/main/java/com/rsos/rsosupdater/data/AppIconCache.java) downloads app icons asynchronously from the JSON `icon_url` into an `LruCache`, falling back to `ic_app_placeholder` if missing or unavailable.
+3. On success, the raw JSON is atomically written to `filesDir/directory_cache.json` and `last_check_timestamp` is persisted in [`AppPreferences`](../app/src/main/java/com/rsos/rsosupdater/data/AppPreferences.java).
+4. On network or JSON parse errors, the previous cached directory remains intact and an explicit error banner with **Retry** is surfaced—never falsely reporting `"All applications are up to date"`.
 
 ### 2. `PackageManager` State & System App Updates
-1. [`PackageStateHelper`](../app/src/main/java/com/rsos/rsosupdater/pm/PackageStateHelper.java) queries `PackageManager` as the single source of truth for active installed versions (`longVersionCode`, `versionName`) and flags (`FLAG_SYSTEM`, `FLAG_UPDATED_SYSTEM_APP`).
-2. When `package_name` is omitted in a minimal `app.json` entry, `PackageStateHelper` uses either the package name previously discovered from inspecting a downloaded APK (`discovered_packages` table in `DownloadDatabase`) or best-effort normalized label matching.
+1. [`PackageStateHelper`](../app/src/main/java/com/rsos/rsosupdater/pm/PackageStateHelper.java) queries `PackageManager` directly by `package_name` as the authoritative source for installation status, `longVersionCode`, `versionName`, and flags (`FLAG_SYSTEM`, `FLAG_UPDATED_SYSTEM_APP`).
+2. When an app is installed, Android flags win for System vs. User classification; when uninstalled, JSON `is_system` is used as a fallback; when package visibility is restricted, status is reported as `VISIBILITY_RESTRICTED` (`Unknown (Restricted)`) rather than guessing.
 3. System app updates are committed through Android's `PackageInstaller`. Android installs the updated APK into `/data/app` and sets `FLAG_UPDATED_SYSTEM_APP` while keeping the original system APK untouched under `/system`.
 4. [`PackageChangeReceiver`](../app/src/main/java/com/rsos/rsosupdater/pm/PackageChangeReceiver.java) listens for `PACKAGE_ADDED`, `PACKAGE_REPLACED`, and `PACKAGE_REMOVED` so UI state refreshes immediately even if apps are modified outside the updater.
 
