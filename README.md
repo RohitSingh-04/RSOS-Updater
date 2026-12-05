@@ -5,7 +5,39 @@
 > Looking for the full operational walkthrough and usage instructions? See **[docs/guide.md](docs/guide.md)**.
 
 ---
+## Screenshots
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/6874df19-2bbf-4d01-9682-bb89d773f896" width="220" alt="Home Screen" /><br />
+      <sub><b>RSOS Home Screen</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/044280b3-bc86-4735-bf05-bc01fc81dac4" width = "220" alt="Installing apk"/><br/>
+      <sub><b>Installing apk</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/a1b20953-070d-42f9-8497-c1214da7d77a" width="220" alt="Downloaded APK" /><br />
+      <sub><b>Downloaded APK</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/276fcca3-ce33-4253-a1fb-8677911d7e88" width="220" alt="Permission popup" /><br />
+      <sub><b>Permission popup</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/351ae335-97d0-4ff2-8c2b-94acd7e3753b" width = "220" alt="Grant Permission"/><br/>
+      <sub><b>Grant Permission</b></sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/0a1792a1-7e0c-4334-894e-ec164f87f93a" width="220" alt="Updates Frequency Section" /><br />
+      <sub><b>Updates Frequency Section</b></sub>
+    </td>
+  </tr>
+</table>
 
+---
 ## Key Features
 
 - **Dynamic Application Directory**
